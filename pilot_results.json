@@ -1,0 +1,290 @@
+[
+    {
+        "group": "short",
+        "batch_size": 1,
+        "trial": 1,
+        "num_reviews": 50,
+        "total_seconds": 0.41244562482461333,
+        "reviews_per_second": 121.22810133156774
+    },
+    {
+        "group": "short",
+        "batch_size": 1,
+        "trial": 2,
+        "num_reviews": 50,
+        "total_seconds": 0.4823122504167259,
+        "reviews_per_second": 103.66728184241467
+    },
+    {
+        "group": "short",
+        "batch_size": 1,
+        "trial": 3,
+        "num_reviews": 50,
+        "total_seconds": 0.4137494591996074,
+        "reviews_per_second": 120.84607940448868
+    },
+    {
+        "group": "short",
+        "batch_size": 4,
+        "trial": 1,
+        "num_reviews": 50,
+        "total_seconds": 0.2402100833132863,
+        "reviews_per_second": 208.15112883828903
+    },
+    {
+        "group": "short",
+        "batch_size": 4,
+        "trial": 2,
+        "num_reviews": 50,
+        "total_seconds": 0.20818212488666177,
+        "reviews_per_second": 240.17431865113747
+    },
+    {
+        "group": "short",
+        "batch_size": 4,
+        "trial": 3,
+        "num_reviews": 50,
+        "total_seconds": 0.2648141668178141,
+        "reviews_per_second": 188.81165082983955
+    },
+    {
+        "group": "short",
+        "batch_size": 8,
+        "trial": 1,
+        "num_reviews": 50,
+        "total_seconds": 0.22556341672316194,
+        "reviews_per_second": 221.6671512001696
+    },
+    {
+        "group": "short",
+        "batch_size": 8,
+        "trial": 2,
+        "num_reviews": 50,
+        "total_seconds": 0.2246198751963675,
+        "reviews_per_second": 222.59828947144115
+    },
+    {
+        "group": "short",
+        "batch_size": 8,
+        "trial": 3,
+        "num_reviews": 50,
+        "total_seconds": 0.22829829156398773,
+        "reviews_per_second": 219.01171339245846
+    },
+    {
+        "group": "short",
+        "batch_size": 16,
+        "trial": 1,
+        "num_reviews": 50,
+        "total_seconds": 0.19261904107406735,
+        "reviews_per_second": 259.5797368795623
+    },
+    {
+        "group": "short",
+        "batch_size": 16,
+        "trial": 2,
+        "num_reviews": 50,
+        "total_seconds": 0.20140816690400243,
+        "reviews_per_second": 248.25209805832552
+    },
+    {
+        "group": "short",
+        "batch_size": 16,
+        "trial": 3,
+        "num_reviews": 50,
+        "total_seconds": 0.22038429183885455,
+        "reviews_per_second": 226.8764238267948
+    },
+    {
+        "group": "long",
+        "batch_size": 1,
+        "trial": 1,
+        "num_reviews": 50,
+        "total_seconds": 0.7221560417674482,
+        "reviews_per_second": 69.2371137373953
+    },
+    {
+        "group": "long",
+        "batch_size": 1,
+        "trial": 2,
+        "num_reviews": 50,
+        "total_seconds": 0.5682455827482045,
+        "reviews_per_second": 87.99012525215795
+    },
+    {
+        "group": "long",
+        "batch_size": 1,
+        "trial": 3,
+        "num_reviews": 50,
+        "total_seconds": 0.7480592504143715,
+        "reviews_per_second": 66.83962530013974
+    },
+    {
+        "group": "long",
+        "batch_size": 4,
+        "trial": 1,
+        "num_reviews": 50,
+        "total_seconds": 0.47636174969375134,
+        "reviews_per_second": 104.9622477710365
+    },
+    {
+        "group": "long",
+        "batch_size": 4,
+        "trial": 2,
+        "num_reviews": 50,
+        "total_seconds": 0.5158346253447235,
+        "reviews_per_second": 96.93029033594993
+    },
+    {
+        "group": "long",
+        "batch_size": 4,
+        "trial": 3,
+        "num_reviews": 50,
+        "total_seconds": 0.518816334195435,
+        "reviews_per_second": 96.37321862184335
+    },
+    {
+        "group": "long",
+        "batch_size": 8,
+        "trial": 1,
+        "num_reviews": 50,
+        "total_seconds": 0.424277416896075,
+        "reviews_per_second": 117.84742248548028
+    },
+    {
+        "group": "long",
+        "batch_size": 8,
+        "trial": 2,
+        "num_reviews": 50,
+        "total_seconds": 0.4248753343708813,
+        "reviews_per_second": 117.68157846591797
+    },
+    {
+        "group": "long",
+        "batch_size": 8,
+        "trial": 3,
+        "num_reviews": 50,
+        "total_seconds": 0.42598358262330294,
+        "reviews_per_second": 117.37541548453282
+    },
+    {
+        "group": "long",
+        "batch_size": 16,
+        "trial": 1,
+        "num_reviews": 50,
+        "total_seconds": 0.46608304139226675,
+        "reviews_per_second": 107.277020529736
+    },
+    {
+        "group": "long",
+        "batch_size": 16,
+        "trial": 2,
+        "num_reviews": 50,
+        "total_seconds": 0.44483850011602044,
+        "reviews_per_second": 112.40034301653131
+    },
+    {
+        "group": "long",
+        "batch_size": 16,
+        "trial": 3,
+        "num_reviews": 50,
+        "total_seconds": 0.43440004205331206,
+        "reviews_per_second": 115.10127799173581
+    },
+    {
+        "group": "mixed",
+        "batch_size": 1,
+        "trial": 1,
+        "num_reviews": 50,
+        "total_seconds": 0.5285516250878572,
+        "reviews_per_second": 94.59813881319326
+    },
+    {
+        "group": "mixed",
+        "batch_size": 1,
+        "trial": 2,
+        "num_reviews": 50,
+        "total_seconds": 0.5463452092371881,
+        "reviews_per_second": 91.51722968306143
+    },
+    {
+        "group": "mixed",
+        "batch_size": 1,
+        "trial": 3,
+        "num_reviews": 50,
+        "total_seconds": 0.3898784168995917,
+        "reviews_per_second": 128.2451088152358
+    },
+    {
+        "group": "mixed",
+        "batch_size": 4,
+        "trial": 1,
+        "num_reviews": 50,
+        "total_seconds": 0.3646443746984005,
+        "reviews_per_second": 137.11989946740655
+    },
+    {
+        "group": "mixed",
+        "batch_size": 4,
+        "trial": 2,
+        "num_reviews": 50,
+        "total_seconds": 0.43280729185789824,
+        "reviews_per_second": 115.52485584373261
+    },
+    {
+        "group": "mixed",
+        "batch_size": 4,
+        "trial": 3,
+        "num_reviews": 50,
+        "total_seconds": 0.4388838326558471,
+        "reviews_per_second": 113.9253631135867
+    },
+    {
+        "group": "mixed",
+        "batch_size": 8,
+        "trial": 1,
+        "num_reviews": 50,
+        "total_seconds": 0.3493964159861207,
+        "reviews_per_second": 143.1039292686568
+    },
+    {
+        "group": "mixed",
+        "batch_size": 8,
+        "trial": 2,
+        "num_reviews": 50,
+        "total_seconds": 0.3479237500578165,
+        "reviews_per_second": 143.7096490012286
+    },
+    {
+        "group": "mixed",
+        "batch_size": 8,
+        "trial": 3,
+        "num_reviews": 50,
+        "total_seconds": 0.3459293330088258,
+        "reviews_per_second": 144.53819097996046
+    },
+    {
+        "group": "mixed",
+        "batch_size": 16,
+        "trial": 1,
+        "num_reviews": 50,
+        "total_seconds": 0.34302762476727366,
+        "reviews_per_second": 145.7608553652855
+    },
+    {
+        "group": "mixed",
+        "batch_size": 16,
+        "trial": 2,
+        "num_reviews": 50,
+        "total_seconds": 0.3423202922567725,
+        "reviews_per_second": 146.06203935609895
+    },
+    {
+        "group": "mixed",
+        "batch_size": 16,
+        "trial": 3,
+        "num_reviews": 50,
+        "total_seconds": 0.3461886248551309,
+        "reviews_per_second": 144.429933308535
+    }
+]
