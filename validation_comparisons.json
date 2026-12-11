@@ -1,0 +1,146 @@
+[
+    {
+        "limit": "strict",
+        "method": "fixed",
+        "batch_size": 1,
+        "reviews_per_second": 111.04365242939413,
+        "num_batches": 1500,
+        "violations": 4,
+        "violation_rate": 0.0026666666666666666
+    },
+    {
+        "limit": "strict",
+        "method": "fixed",
+        "batch_size": 4,
+        "reviews_per_second": 114.95576076042022,
+        "num_batches": 375,
+        "violations": 22,
+        "violation_rate": 0.058666666666666666
+    },
+    {
+        "limit": "strict",
+        "method": "fixed",
+        "batch_size": 8,
+        "reviews_per_second": 109.13489408841271,
+        "num_batches": 189,
+        "violations": 185,
+        "violation_rate": 0.9788359788359788
+    },
+    {
+        "limit": "strict",
+        "method": "fixed",
+        "batch_size": 16,
+        "reviews_per_second": 107.51847967158162,
+        "num_batches": 96,
+        "violations": 95,
+        "violation_rate": 0.9895833333333334
+    },
+    {
+        "limit": "strict",
+        "method": "length_grouped",
+        "batch_size": 1,
+        "reviews_per_second": 116.28773538514096,
+        "num_batches": 1500,
+        "violations": 0,
+        "violation_rate": 0.0
+    },
+    {
+        "limit": "strict",
+        "method": "length_grouped",
+        "batch_size": 4,
+        "reviews_per_second": 170.3380026514395,
+        "num_batches": 375,
+        "violations": 11,
+        "violation_rate": 0.029333333333333333
+    },
+    {
+        "limit": "strict",
+        "method": "length_grouped",
+        "batch_size": 8,
+        "reviews_per_second": 188.09962537369856,
+        "num_batches": 189,
+        "violations": 75,
+        "violation_rate": 0.3968253968253968
+    },
+    {
+        "limit": "strict",
+        "method": "length_grouped",
+        "batch_size": 16,
+        "reviews_per_second": 193.9776711716084,
+        "num_batches": 96,
+        "violations": 82,
+        "violation_rate": 0.8541666666666666
+    },
+    {
+        "limit": "relaxed",
+        "method": "fixed",
+        "batch_size": 1,
+        "reviews_per_second": 111.04365242939413,
+        "num_batches": 1500,
+        "violations": 0,
+        "violation_rate": 0.0
+    },
+    {
+        "limit": "relaxed",
+        "method": "fixed",
+        "batch_size": 4,
+        "reviews_per_second": 114.95576076042022,
+        "num_batches": 375,
+        "violations": 0,
+        "violation_rate": 0.0
+    },
+    {
+        "limit": "relaxed",
+        "method": "fixed",
+        "batch_size": 8,
+        "reviews_per_second": 109.13489408841271,
+        "num_batches": 189,
+        "violations": 0,
+        "violation_rate": 0.0
+    },
+    {
+        "limit": "relaxed",
+        "method": "fixed",
+        "batch_size": 16,
+        "reviews_per_second": 107.51847967158162,
+        "num_batches": 96,
+        "violations": 4,
+        "violation_rate": 0.041666666666666664
+    },
+    {
+        "limit": "relaxed",
+        "method": "length_grouped",
+        "batch_size": 1,
+        "reviews_per_second": 116.28773538514096,
+        "num_batches": 1500,
+        "violations": 0,
+        "violation_rate": 0.0
+    },
+    {
+        "limit": "relaxed",
+        "method": "length_grouped",
+        "batch_size": 4,
+        "reviews_per_second": 170.3380026514395,
+        "num_batches": 375,
+        "violations": 0,
+        "violation_rate": 0.0
+    },
+    {
+        "limit": "relaxed",
+        "method": "length_grouped",
+        "batch_size": 8,
+        "reviews_per_second": 188.09962537369856,
+        "num_batches": 189,
+        "violations": 0,
+        "violation_rate": 0.0
+    },
+    {
+        "limit": "relaxed",
+        "method": "length_grouped",
+        "batch_size": 16,
+        "reviews_per_second": 193.9776711716084,
+        "num_batches": 96,
+        "violations": 1,
+        "violation_rate": 0.010416666666666666
+    }
+]

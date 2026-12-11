@@ -1,0 +1,12 @@
+{
+    "strict": {
+        "time_limit_seconds": 0.041038853509235196,
+        "fixed": 1,
+        "length_grouped": 4
+    },
+    "relaxed": {
+        "time_limit_seconds": 0.1517283540160861,
+        "fixed": 4,
+        "length_grouped": 16
+    }
+}
