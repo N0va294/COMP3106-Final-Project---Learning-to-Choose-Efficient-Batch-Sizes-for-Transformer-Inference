@@ -1,3 +1,8 @@
+"""This file's purpose is to load the sentiment classifier and its
+tokenizer. It provides functions for tokenizing reviews, selecting
+tokenized batches, and predicting positive or negative sentiment.
+"""
+
 import torch
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
 
@@ -11,6 +16,11 @@ model.to("mps") # Moves model to gpu.
 model.eval() # Switchs model to evaluation mode to which disables certain training behaviour.
 
 def predict_tokenized_batch(encoded_batch):
+    """This function predicts sentiment for reviews that are already tokenized.
+    It pads them to the longest review in the batch, converts the inputs
+    to PyTorch tensors, and runs the classifier on the MPS GPU in inference
+    mode. It returns one number per review: 0 for negative and 1 for positive.
+    """
     inputs = tokenizer.pad(
         encoded_batch,
         padding=True,
@@ -24,6 +34,11 @@ def predict_tokenized_batch(encoded_batch):
     return predicted_ids.tolist()
 
 def tokenize_reviews(texts):
+    """This function takes a collection of review strings and converts them
+    into token IDs and attention masks. It limits each review to 512 tokens
+    and returns the results as unpadded lists in a dictionary-like object,
+    so review lengths can be checked before choosing a batch.
+    """
     return tokenizer(
         list(texts),
         truncation=True,
@@ -32,6 +47,11 @@ def tokenize_reviews(texts):
     )
 
 def get_encoded_batch(encoded, indices):
+    """This function selects tokenized reviews using the supplied indices.
+    It builds and returns a dictionary containing their token IDs and
+    attention masks, keeping them in the order given by indices. This
+    allows batches to be formed without tokenizing the reviews again.
+    """
     batch = {
         "input_ids": [],
         "attention_mask": []

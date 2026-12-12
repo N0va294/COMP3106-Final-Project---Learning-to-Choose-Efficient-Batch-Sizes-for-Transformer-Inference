@@ -20,6 +20,11 @@ train_encoded = tokenize_reviews(train_sample["text"])
 val_encoded = tokenize_reviews(val_sample["text"])
 
 def measure_batch(encoded_batch):
+    """This function measures how long one tokenized batch takes to process.
+    It waits for the GPU before starting and stopping the timer, then
+    returns the elapsed time in seconds. This includes padding, input
+    transfers, inference, and reading the predictions.
+    """
     torch.mps.synchronize()
     start_time = time.perf_counter()
     predict_tokenized_batch(encoded_batch)
@@ -28,7 +33,12 @@ def measure_batch(encoded_batch):
     return elapsed_time
 
 def get_length_groups(encoded):
+    """This function sorts reviews by their number of tokens and splits
+    them into shorter and longer halves. It returns two lists of review
+    indices, so the reviews can be selected from encoded later.
+    """
     def review_length(index):
+        """Return the number of tokens in the review at the given index."""
         return len(encoded["input_ids"][index])
 
     sorted_indices = sorted(
@@ -46,6 +56,12 @@ val_short, val_long = get_length_groups(val_encoded)
 rng = random.Random(11)
 
 def sample_batch_indices(short_indices, long_indices, batch_size, group):
+    """This function randomly selects review indices for one batch.
+    The group should be short, long, or mixed. For the sizes used here,
+    mixed batches take half their reviews from each pool. A mixed batch
+    of one review samples from the combined pools. It returns the
+    selected indices in a list.
+    """
     if group == "short":
         return rng.sample(short_indices, batch_size)
     if group == "long":
@@ -56,6 +72,14 @@ def sample_batch_indices(short_indices, long_indices, batch_size, group):
         return rng.sample(short_indices + long_indices, batch_size)
 
 def collect_timings(encoded, short_indices, long_indices, batches_per_case):
+    """This function collects timing records for the tokenized reviews.
+    batches_per_case sets how many batches to sample for each combination
+    of batch size and length group. It shuffles the measurement order,
+    warms up each batch three times, and measures it three times.
+
+    It returns a list of records containing each batch's group, indices,
+    size, longest token length, individual times, and mean time in seconds.
+    """
     batch_specs = []
 
     # Select the batches before starting any measurements.

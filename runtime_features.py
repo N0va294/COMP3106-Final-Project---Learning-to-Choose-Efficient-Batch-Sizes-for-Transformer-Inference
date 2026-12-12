@@ -1,3 +1,8 @@
+"""This file's purpose is to build the four inputs used to predict
+batch processing time. Keeping them here ensures that training and
+batch selection use the same feature definitions and order.
+"""
+
 def batch_features(batch_size, max_length):
     """
     Return the four numbers used to predict a batch's processing time.

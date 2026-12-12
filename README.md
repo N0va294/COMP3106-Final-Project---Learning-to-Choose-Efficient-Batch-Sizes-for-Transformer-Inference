@@ -1,128 +1,204 @@
 # Learning to Choose Efficient Batch Sizes for Transformer Inference
 
-COMP 3106 A project — Michael MacLean
+Michael MacLean | COMP3106 A Final Project
 
-For this project, I am investigating how batch size and review length affect the time needed to classify movie reviews. A batch is a group of reviews processed together. Larger batches can improve the number of reviews processed per second, but they can also take longer to finish individually. Additionally, shorter reviews are padded to match the longest review in a batch, which can introduce extra work.
+For this project, I tested whether a small model could choose useful batch sizes for classifying movie reviews on my M4 Pro MacBook Pro. DistilBERT predicts positive or negative sentiment, while a separate Ridge regression model predicts how long a batch will take. The selector uses those timing predictions to choose how many reviews to process next. DistilBERT's weights stay unchanged.
 
-The eventual goal is to test whether a small regression model can choose efficient batch sizes while keeping batch processing time within a chosen target. The current implementation covers the week 1 work: loading the classifier, preparing the review samples, and running a pilot benchmark. The regression model and batch selector have not been implemented yet.
+The goal was to process reviews quickly while keeping most batches within a time limit. I compared the learned selector with individual processing, fixed batching, and grouping reviews by length.
 
-## Model and environment
+Looking at the results, the learned selector improved throughput over fixed batching under the strict limit. However, grouping by length was faster in all six conditions and met the overall violation target when repetitions were combined. Therefore, the results demonstrate that grouping performs better for this setup.
 
-As for the classifier, I use [DistilBERT fine-tuned on SST-2](https://huggingface.co/distilbert/distilbert-base-uncased-finetuned-sst-2-english) through Hugging Face Transformers. The model classifies text as negative or positive, represented by class IDs 0 and 1. Its pretrained parameters remain unchanged. Predictions use evaluation mode and `torch.inference_mode()`, since no further training of DistilBERT is needed.
+## Setup
 
-The project runs on an M4 Pro MacBook Pro using PyTorch's MPS backend for GPU execution. The following environment information was reported during development:
+The inference code uses Apple's MPS GPU backend directly. The experiment ran on an M4 Pro MacBook Pro with float32 precision. The setup check reported Python 3.14.7, macOS 27.0, PyTorch 2.15.0, Transformers 5.22.2, and Datasets 5.2.0. The installed Python dependencies are recorded in `requirements.txt`.
 
-| Setting | Reported value |
-| --- | --- |
-| Python | 3.14.7 |
-| macOS | 27.0 |
-| PyTorch | 2.15.0 |
-| Transformers | 5.22.2 |
-| Datasets | 5.2.0 |
-| Model parameter precision | `torch.float32` |
-| Maximum sequence length | 512 tokens, including special tokens |
-| Padding | To the longest tokenized review in each batch |
-
-The exact Python environment used for the saved pilot measurements still needs to be confirmed against these reported versions. The model revision has also not yet been recorded or pinned, so the model name alone does not guarantee that a later download will use the same revision.
-
-## Dataset
-
-For the dataset, I use [IMDb](https://huggingface.co/datasets/stanfordnlp/imdb), which contains movie reviews with positive and negative labels. I select the following samples:
-
-| Sample | IMDb source split | Negative | Positive | Total |
-| --- | --- | ---: | ---: | ---: |
-| Timing training | Train | 1,000 | 1,000 | 2,000 |
-| Validation | Train | 250 | 250 | 500 |
-| Test | Test | 500 | 500 | 1,000 |
-
-I separate the row indices by sentiment and shuffle them using a random generator with seed `11`. Training and validation use different portions of the shuffled lists so that they do not share row indices. I then combine and shuffle the selected classes within each sample. The unlabelled IMDb split is not used.
-
-The training reviews will provide batches for learning the runtime predictor later. They are not used to retrain the sentiment classifier. The validation reviews are reserved for choosing settings, and the test reviews are saved for the final evaluation.
-
-## Files
-
-| File | Purpose |
-| --- | --- |
-| `inference.py` | Loads the tokenizer and classifier, and defines `predict_batch(texts)`. |
-| `prepare_data.py` | Selects and saves the training, validation, and test samples. |
-| `pilot_benchmark.py` | Forms the pilot review groups and measures processing time at different batch sizes. |
-| `pilot_results.json` | Stores the measurements from the latest pilot run. |
-| `requirements.txt` | Records installed package versions once exported from the project environment. |
-
-`predict_batch(texts)` takes a list of review strings and returns a Python list of predicted class IDs in the same order. It tokenizes and pads the reviews, moves the tensors to MPS, runs the model, and selects the class with the larger output score for each review.
-
-## Running the implementation
-
-Run the commands from the directory containing the Python files. The current inference code explicitly uses MPS, so it requires a working PyTorch MPS environment.
-
-To create a virtual environment using an installed Python 3.14 interpreter:
+Run the commands from the project directory containing `inference.py`. To create an environment and install the dependencies:
 
 ```bash
-python3.14 -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
-```
-
-Once `requirements.txt` has been exported from the environment used for the experiment, install its packages with:
-
-```bash
 python -m pip install -r requirements.txt
 ```
 
-Prepare the review samples:
+If the environment already exists, activate it with:
+
+```bash
+source .venv/bin/activate
+```
+
+The classifier is `distilbert/distilbert-base-uncased-finetuned-sst-2-english`, and the dataset is `stanfordnlp/imdb`. The first run needs internet access to download them. Later runs can use the downloaded files.
+
+## Running the project
+
+To collect new measurements and run the complete experiment, use this order:
 
 ```bash
 python prepare_data.py
+python collect_timings.py
+python train_runtime.py
+python tune_baselines.py
+python evaluate.py
 ```
 
-This saves the samples to `data/train`, `data/validation`, and `data/test`. The first run downloads IMDb; later runs normally reuse cached data.
+`prepare_data.py` creates the review pools in `data/`, which is excluded from Git. `collect_timings.py` measures training and validation batches, and `train_runtime.py` uses those measurements to fit the runtime predictor.
 
-Then run the pilot:
+`tune_baselines.py` chooses comparison sizes using validation runs. Finally, `evaluate.py` performs 72 test runs and writes `test_results.json`, `test_summary.json`, and `test_workloads.json`. Re-running these scripts replaces their generated files. The results below describe the saved experiment.
+
+If the timing measurements are already available, the runtime predictor can be fitted again with:
 
 ```bash
-python pilot_benchmark.py
+python train_runtime.py
 ```
 
-The classifier and tokenizer are downloaded when first needed. Later runs normally reuse the cached files. Model loading happens before the measured section.
+This uses `train_timings.json` and `val_timings.json`, prints the validation results, and saves `runtime_predictor.joblib`.
 
-To record installed package versions, run the following in the environment actually used for the experiment:
+To repeat the final comparison using an existing predictor and comparison settings, run:
 
 ```bash
-python -m pip freeze > requirements.txt
+python evaluate.py
 ```
 
-Changing environments or package versions may change the timings, so new measurements should be recorded with their corresponding setup.
+This requires the saved predictor, time limits, baseline choices, and the reviews in `data/test` to be available.
 
-## Pilot benchmark
+## Dataset
 
-I use the first 100 reviews from the saved training sample. Their lengths are measured after truncation, including special tokens and without padding. I sort their indices by length and form three groups:
+For the dataset, I selected smaller pools of labelled IMDb reviews so I could repeat the timing experiments on my laptop.
 
-| Group | Selection |
-| --- | --- |
-| Short | The 50 shortest reviews in the pilot sample. |
-| Long | The remaining 50 reviews. |
-| Mixed | The first 25 reviews from each sorted group, alternating short and long. |
+| Pool | Negative reviews | Positive reviews | Total |
+| --- | ---: | ---: | ---: |
+| Training | 1,000 | 1,000 | 2,000 |
+| Validation | 250 | 250 | 500 |
+| Test | 500 | 500 | 1,000 |
 
-Each group is processed using batch sizes `1`, `4`, `8`, and `16`. Before timing each group and batch-size combination, I process its first batch three times as warm-up. I then measure three complete passes through the group. The final batch can contain fewer reviews when the group size is not divisible by the batch size.
+The selection uses seed 11. Training and validation use different reviews from IMDb's training split; the test pool comes from its separate test split. Training reviews provide the batch measurements used to fit Ridge.
 
-Timing uses `time.perf_counter()`, with MPS synchronization before starting and before recording the elapsed time. The measurement includes tokenization, padding, moving inputs to the GPU, inference, and converting predictions into Python integers. Loading the data and model, and preparing the length groups, are excluded.
+Reviews are truncated to at most 512 tokens, including special tokens. Tokenization happens once before selection. Padding is added per batch, which extends shorter reviews to match the longest review in that batch.
 
-The output contains 36 records: three groups, four batch sizes, and three trials. Each record includes the group, batch size, trial number, review count, total seconds, and reviews per second. Running the pilot again replaces `pilot_results.json`.
+## Learning to predict batch time
 
-## Initial results
+As for the runtime model, I used Ridge regression, which is linear regression with an L2 penalty on its weights. Each proposed batch is described using four inputs:
 
-The following values are mean times across the three trials in the supplied pilot run. Each value is the total time for 50 reviews, not the processing time of one batch.
+Input and Meaning:
 
-| Batch size | Short group | Long group | Mixed group |
-| ---: | ---: | ---: | ---: |
-| 1 | 0.402 s | 0.719 s | 0.456 s |
-| 4 | 0.354 s | 0.457 s | 0.421 s |
-| 8 | 0.224 s | 0.457 s | 0.368 s |
-| 16 | 0.200 s | 0.449 s | 0.354 s |
+B: Number of reviews in the batch
+L: Longest token sequence in the batch after truncation
+BL: Number of token positions after padding
+BL²: Batch size multiplied by the square of the longest sequence length 
 
-Looking at these results, larger batches reduced total processing time in this run, with the strongest improvement in the short group. However, the long group showed little difference between batch sizes 4, 8, and 16. Some trials also varied noticeably, so these measurements are preliminary.
+BL² means B × L². It accounts for some attention work, where token positions are compared with other positions. The measured timings are still needed to relate these features to runtime on this device.
 
-The groups contain different reviews, and the mixed group uses only the shorter 25 reviews from each half. Therefore, the comparison does not isolate the effect of padding. The benchmark also runs groups and batch sizes in a fixed order, and warming up the first batch does not cover every possible input shape.
+I measured 120 training batches and 48 validation batches, covering sizes 1, 4, 8, and 16 with short, long, and mixed reviews. Each had three warm-ups and three timed repetitions. The mean duration became the regression target. Sampled batches could reuse reviews within their pool.
 
-## Next steps
+The pipeline contains `StandardScaler` followed by Ridge. The scaler puts features on comparable scales using their training means and standard deviations, then reuses those values for predictions.
 
-Next, I will measure individual batch durations and their input lengths. This should help determine whether the best batch size changes with review length when a batch-time target is imposed. I will then train the ridge regression predictor and compare its batch choices with simpler fixed-size and length-grouping approaches. The current pilot does not establish whether a learned selector improves on those approaches.
+I tried alpha values of 0.01, 0.1, 1, 10, and 100. Validation mean absolute error selected **alpha 0.01**, with **MAE of 0.653 ms**. MAE is the average absolute difference between predicted and measured time.
+
+I added a **0.753 ms allowance** when checking the time limit. This was the 95th percentile of the nonnegative differences between individual validation durations and their predictions. It gives underestimates a small buffer, without guaranteeing that future batches will meet the limit.
+
+## Choosing a batch
+
+The selector considers the next 1, 4, 8, or 16 reviews, depending on how many remain. It adds the allowance to each predicted time when checking the limit, then chooses the qualifying option with the highest predicted reviews per second.
+
+It keeps the original processing order and repeats the decision after each batch. If no option fits, it falls back to one review. That fallback was not triggered in the recorded tests.
+
+## Comparison methods and time limits
+
+I compared four methods:
+
+Individual: Processes one review at a time.
+Fixed: Keeps the original order and uses a batch size chosen during validation.
+Length-grouped: Sorts reviews by token length, then uses a separately chosen fixed batch size.
+Learned: Keeps the original order and uses the runtime predictor to choose each batch size.
+
+Both fixed and grouped batching keep their selected size, except for a smaller final batch when needed. Grouping places similar lengths together, reducing padding. Its predictions are restored to the original review order afterward.
+
+The strict and relaxed settings are two processing-time limits for an individual batch:
+
+| Setting | Batch-time limit | Fixed size | Length-grouped size |
+| --- | ---: | ---: | ---: |
+| Strict | 41.039 ms | 1 | 4 |
+| Relaxed | 151.728 ms | 4 | 16 |
+
+The limits were the 95th-percentile validation durations for size-4 and size-16 batches, respectively. About 95% of those measurements were at or below the chosen limit. Both settings aimed for at most 5% of batches exceeding their limit.
+
+For each comparison method, validation selected the highest-throughput size meeting the 5% target. If none qualified, the rule preferred fewer violations, then higher throughput.
+
+Individual batch timing includes padding, transferring inputs to MPS, inference, and reading the predicted labels. Overall runtime also includes tokenization, ordering, selection, and bookkeeping. GPU synchronization makes the timer wait for processing to finish. Model loading and warm-up are excluded. These measurements concern offline batch processing; they do not include request waiting time in a live service.
+
+## Results
+
+I split the test pool into shorter and longer halves by truncated token length. The three 500-review workloads contain 250/250, 400/100, and 100/400 short/long reviews. Each workload contains distinct reviews, although workloads can share reviews with each other.
+
+Each method ran three times for each workload and time limit, giving 72 runs altogether. Throughput below is the total review count divided by the total time across three repetitions. Violation rates combine batch counts across those repetitions.
+
+The four throughput columns are measured in reviews per second.
+
+| Workload | Limit | Individual | Fixed | Grouped | Learned | Grouped over limit | Learned over limit |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 50% short | Strict | 114.96 | 117.41 | 174.43 | 122.62 | 1.87% | 0.00% |
+| 80% short | Strict | 137.51 | 135.10 | 222.76 | 162.17 | 0.00% | 0.00% |
+| 80% long | Strict | 102.86 | 101.83 | 146.41 | 107.50 | 1.60% | 0.00% |
+| 50% short | Relaxed | 118.36 | 118.59 | 201.25 | 112.96 | 0.00% | 2.63% |
+| 80% short | Relaxed | 135.55 | 152.82 | 260.59 | 131.54 | 3.12% | 12.79% |
+| 80% long | Relaxed | 103.41 | 109.24 | 160.79 | 107.66 | 1.04% | 12.17% |
+
+The learned selector improved over fixed batching in all three strict-limit conditions. Its largest improvement was for mostly-short reviews: about 162 reviews per second compared with 135. However, grouping reached about 223 in that condition and was fastest in every condition.
+
+Under the relaxed limit, the learned selector was slower than fixed batching and exceeded the 5% violation target on the mostly-short and mostly-long workloads. Grouping stayed within the target in all six conditions when the repetitions were combined, although some individual grouped runs exceeded it.
+
+The strict fixed method uses size 1, so it is the same batching algorithm as individual processing. The small differences between their measured throughputs come from separate timing runs.
+
+All methods and repetitions returned the same sentiment labels for a given workload. Accuracy was 90.2% for balanced lengths, 90.6% for mostly-short reviews, and 90.4% for mostly-long reviews. Macro-F1 was 0.9020, 0.9058, and 0.9040, respectively. Those differences come from which reviews were selected for each workload, rather than changes caused by batching.
+
+## What the results suggest
+
+Grouping by length was the strongest method in this experiment. This is consistent with reducing padded work, although I did not save the token lengths and padded-position counts for each measured batch, so the amount of padding saved was not directly measured.
+
+The learned predictor's test MAE ranged from 0.469 to 1.371 ms across conditions. These errors were measured on the selected individual test batches, while validation MAE used the mean duration of each sampled validation batch.
+
+All 57 learned-method violations were size-16 batches with the same predicted duration of 150.195 ms. Adding the allowance gave 150.948 ms, below the relaxed limit of 151.728 ms. Actual times sometimes reached 159.475 ms, so those choices still exceeded the limit. This shows why a small average prediction error was not enough to protect decisions made close to the time limit.
+
+The selector also makes one decision at a time, which does not guarantee the shortest total runtime for a workload. Based on the measured results, the additional predictor was not justified over grouping by length for this offline setup.
+
+## Limitations
+
+The experiment used one classifier, one device, float32 precision, and three repetitions. The results do not establish statistical significance for small timing differences or performance on other hardware. Different workloads can also share reviews, so they should not be treated as independent test datasets.
+
+Grouping can reorder processing, while the learned selector preserves the starting order. The experiment did not test incoming requests, queueing delays, or how long a review might wait while a live service collects a batch. Those would need separate measurements before drawing conclusions about a serving system.
+
+The model and dataset revisions were not pinned, and a clean installation on another computer was not verified. The recorded settings and installed dependencies help describe the setup, but exact reproduction from future downloads remains a limitation.
+
+## Files
+
+Files and Purpose:
+
+`prepare_data.py`: Select and save the review pools. 
+`inference.py`: Load DistilBERT, tokenize reviews, and predict sentiment for tokenized batches.
+`collect_timings.py`: Collect the training and validation batch durations.
+`runtime_features.py`: Build the four runtime inputs in a consistent order.
+`train_runtime.py`: Fit the predictor, select alpha, and save the model and timing settings.
+`batch_selector.py`: Choose the next batch size using predicted processing times.
+`benchmarking.py`: Run and time workloads, including restoring prediction order after sorting.
+`tune_baselines.py`: Choose fixed and length-grouped sizes using validation runs.
+`evaluate.py`: Run the final test comparison and save its results.
+`requirements.txt`: Record the installed Python dependencies.
+`runtime_predictor.joblib`: Store the fitted scaler, Ridge model, and prediction settings.
+`train_timings.json`, `val_timings.json`: Store the sampled timing measurements.
+`time_limits.json`, `baseline_choices.json`: Store the time limits and selected comparison sizes.
+`validation_runs.json`, `validation_comparisons.json`: Store the validation runs and size comparisons.
+`test_workloads.json`: Store the selected test indices, length counts, and labels.
+`test_results.json`: Store all 72 runs, including batch timings and predictions.
+`test_summary.json`: Store the 24 final method-and-condition summaries. 
+`pilot_results.json`: Keep the preliminary Week 1 results separately from the final experiment.
+
+The final report includes the full results, figures, and discussion.
+
+## References
+
+- [Maas et al. (2011), IMDb sentiment dataset](https://aclanthology.org/P11-1015/)
+- [Sanh et al. (2019), DistilBERT](https://arxiv.org/abs/1910.01108)
+- [DistilBERT SST-2 model card](https://huggingface.co/distilbert/distilbert-base-uncased-finetuned-sst-2-english)
+- [Vaswani et al. (2017), attention and transformers](https://arxiv.org/abs/1706.03762)
+- [Hoerl and Kennard (1970), Ridge regression](https://doi.org/10.1080/00401706.1970.10488634)
+- [Scikit-learn Ridge documentation](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Ridge.html)
+- [Scikit-learn StandardScaler documentation](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html)

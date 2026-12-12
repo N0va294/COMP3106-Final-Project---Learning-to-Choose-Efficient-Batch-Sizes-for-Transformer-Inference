@@ -1,3 +1,8 @@
+"""This file's purpose is to train the runtime predictor using the
+saved batch timings. It compares Ridge models using validation error
+and saves the selected predictor, time allowance, and time limits.
+"""
+
 import json
 import joblib
 import numpy as np

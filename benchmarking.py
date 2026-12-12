@@ -1,3 +1,9 @@
+"""This file's purpose is to run the batching methods and measure
+their processing times. It keeps the shared timing and workload
+code in one place and restores prediction order after reviews
+have been sorted by length.
+"""
+
 import time
 import torch
 

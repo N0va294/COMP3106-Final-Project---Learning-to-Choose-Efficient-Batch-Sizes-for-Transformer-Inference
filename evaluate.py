@@ -1,3 +1,9 @@
+"""This file's purpose is to compare the batching methods on the
+test workloads. It measures processing speed, time-limit violations,
+and classification accuracy, then saves the full results and
+a summary of the comparisons.
+"""
+
 import json
 import random
 

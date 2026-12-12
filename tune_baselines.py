@@ -1,3 +1,9 @@
+"""This file's purpose is to choose fixed batch sizes for the
+original-order and length-grouped methods. It compares validation
+runs to find the sizes that give the highest throughput while
+meeting the time-limit goal.
+"""
+
 import json
 
 from datasets import load_from_disk

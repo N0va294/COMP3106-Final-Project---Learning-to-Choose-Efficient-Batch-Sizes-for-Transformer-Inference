@@ -1,13 +1,18 @@
+"""This file's purpose is to select and save the training, validation,
+and test reviews from IMDb. It uses a fixed random seed so the same
+review pools can be recreated.
+"""
+
 from datasets import load_dataset
 import random
 
-dataset = load_dataset("stanfordnlp/imdb")#access and load imdb dataset
+dataset = load_dataset("stanfordnlp/imdb")# Access and load imdb dataset
 
-train_data = dataset["train"] #contains 25000 training reviews
+train_data = dataset["train"] # Contains 25000 training reviews
 
-test_data = dataset["test"] #contains 25000 test reviews
+test_data = dataset["test"] # Contains 25000 test reviews
 
-#prepare training and validation sets, seperates positive and negative in order to guarantee equal amounts of each type
+# Prepare training and validation sets, seperates positive and negative in order to guarantee equal amounts of each type
 negative_indices = []
 positive_indices = []
 
@@ -32,7 +37,7 @@ rng.shuffle(train_indices)
 val_indices = val_negative + val_positive
 rng.shuffle(val_indices)
 
-#prepare test set
+# Prepare test set
 test_negative_indices = []
 test_positive_indices = []
 
@@ -51,12 +56,12 @@ test_positive = test_positive_indices[0:500]
 test_indices = test_negative + test_positive
 rng.shuffle(test_indices)
 
-#retrieve samples
+# Retrieve samples
 train_sample = train_data.select(train_indices)
 val_sample = train_data.select(val_indices)
 test_sample = test_data.select(test_indices)
 
-#save samples to disk
+# Save samples to disk
 train_sample.save_to_disk("data/train")
 val_sample.save_to_disk("data/validation")
 test_sample.save_to_disk("data/test")

@@ -1,3 +1,9 @@
+"""This file's purpose is to choose how many reviews to process in
+the next batch. It uses predicted processing times to select the
+batch size with the highest predicted reviews per second while
+keeping its predicted time plus the allowance within the time limit.
+"""
+
 import joblib
 from runtime_features import batch_features
 
